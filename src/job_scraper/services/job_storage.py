@@ -18,6 +18,27 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
+
+def to_text(value):
+    """Convertit les valeurs collectées en données compatibles SQL."""
+
+    if value is None:
+        return None
+
+    if isinstance(value, (list, tuple, set)):
+        return ", ".join(
+            str(item).strip()
+            for item in value
+            if item is not None
+        )
+
+    if isinstance(value, dict):
+        import json
+        return json.dumps(value, ensure_ascii=False)
+
+    return str(value).strip()
+
+
 def save_jobs(jobs):
 
     jobs = remove_duplicates(jobs)
@@ -39,7 +60,7 @@ def save_jobs(jobs):
 
             try:
 
-                url = normalize_url(job.url)
+                url = normalize_url(to_text(job.url))
 
                 if not url:
                     continue
@@ -52,15 +73,15 @@ def save_jobs(jobs):
 
                 if existing:
 
-                    existing.title = job.title
-                    existing.company = job.company or "Unknown"
-                    existing.location = job.location
-                    existing.description = job.description
-                    existing.source = job.source
-                    existing.salary = job.salary
-                    existing.contract = job.contract
-                    existing.remote = job.remote
-                    existing.published_at = job.published_at
+                    existing.title = to_text(job.title)
+                    existing.company = to_text(job.company) or "Unknown"
+                    existing.location = to_text(job.location)
+                    existing.description = to_text(job.description)
+                    existing.source = to_text(job.source)
+                    existing.salary = to_text(job.salary)
+                    existing.contract = to_text(job.contract)
+                    existing.remote = to_text(job.remote)
+                    existing.published_at = to_text(job.published_at)
 
                     existing.last_seen_at = now
                     existing.last_checked_at = now
@@ -71,16 +92,16 @@ def save_jobs(jobs):
                 else:
 
                     record = JobRecord(
-                        title=job.title,
-                        company=job.company or "Unknown",
-                        location=job.location,
-                        description=job.description,
+                        title=to_text(job.title),
+                        company=to_text(job.company) or "Unknown",
+                        location=to_text(job.location),
+                        description=to_text(job.description),
                         url=url,
-                        source=job.source,
-                        salary=job.salary,
-                        contract=job.contract,
-                        remote=job.remote,
-                        published_at=job.published_at,
+                        source=to_text(job.source),
+                        salary=to_text(job.salary),
+                        contract=to_text(job.contract),
+                        remote=to_text(job.remote),
+                        published_at=to_text(job.published_at),
                         first_seen_at=now,
                         last_seen_at=now,
                         last_checked_at=now,

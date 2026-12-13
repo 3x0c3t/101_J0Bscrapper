@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>101_J0Bscrapper | Job Dashboard</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">101</div>
+            <div>
+                <strong>J0Bscrapper</strong>
+                <span>JOB INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="/" class="nav-item active">
+                <span>▦</span> Tableau de bord
+            </a>
+            <a href="#jobs" class="nav-item">
+                <span>⌕</span> Offres d'emploi
+            </a>
+        </nav>
+
+        <div class="nav-label">SOURCES</div>
+
+        <div class="source-list">
+            <div><span class="source-dot remoteok"></span> Remote OK</div>
+            <div><span class="source-dot jobicy"></span> Jobicy</div>
+            <div><span class="source-dot wwr"></span> We Work Remotely</div>
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="status-indicator"></span>
+            Système opérationnel
+            <small>Version 1.0</small>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">WORKSPACE / OVERVIEW</div>
+                <h1>Tableau de bord</h1>
+            </div>
+
+            <div class="top-actions">
+                <span id="connection-status" class="connection">
+                    <span class="status-indicator"></span>
+                    Connecté
+                </span>
+
+                <button id="collect-btn" class="button button-primary">
+                    ↻ Lancer une collecte
+                </button>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <div class="eyebrow">JOB MARKET INTELLIGENCE</div>
+                <h2>Toutes les opportunités.<br><span>Un seul endroit.</span></h2>
+                <p>Centralisez et explorez les offres d'emploi provenant de plusieurs plateformes.</p>
+            </div>
+            <div class="welcome-decoration">101</div>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-heading">ANNONCES ACTIVES</div>
+                <div class="stat-value" id="stat-active">—</div>
+                <div class="stat-caption">Offres disponibles</div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">ANNONCES INDEXÉES</div>
+                <div class="stat-value" id="stat-total">—</div>
+                <div class="stat-caption">Total enregistré</div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">ENTREPRISES</div>
+                <div class="stat-value" id="stat-companies">—</div>
+                <div class="stat-caption">Entreprises référencées</div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">SOURCES ACTIVES</div>
+                <div class="stat-value" id="stat-sources">—</div>
+                <div class="stat-caption">Plateformes connectées</div>
+            </article>
+        </section>
+
+        <section class="collection-panel">
+            <div>
+                <div class="panel-title">ÉTAT DE LA COLLECTE</div>
+                <div id="collection-message">En attente d'une collecte</div>
+            </div>
+
+            <div class="collection-details">
+                <span id="collection-count">0 annonce collectée</span>
+                <span id="collection-time">Aucune activité</span>
+            </div>
+        </section>
+
+        <section class="jobs-section" id="jobs">
+
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">OPPORTUNITÉS</div>
+                    <h2>Offres d'emploi</h2>
+                    <p id="results-count">Chargement des annonces...</p>
+                </div>
+            </div>
+
+            <div class="search-panel">
+                <div class="search-input">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="search"
+                        placeholder="Intitulé, entreprise, compétence..."
+                    >
+                </div>
+
+                <input
+                    type="text"
+                    id="location-filter"
+                    placeholder="Localisation"
+                >
+
+                <select id="source-filter">
+                    <option value="">Toutes les sources</option>
+                    <option value="Remote OK">Remote OK</option>
+                    <option value="Jobicy">Jobicy</option>
+                    <option value="We Work Remotely">We Work Remotely</option>
+                </select>
+
+                <button id="search-btn" class="button button-primary">
+                    Rechercher
+                </button>
+            </div>
+
+            <div class="results-toolbar">
+                <span>Résultats</span>
+                <button id="refresh-btn" class="button button-secondary">
+                    ↻ Actualiser
+                </button>
+            </div>
+
+            <div id="jobs-container" class="jobs-grid">
+                <div class="loading">Chargement des annonces...</div>
+            </div>
+
+            <div class="pagination">
+                <button id="prev-btn" class="button button-secondary">
+                    ← Précédent
+                </button>
+
+                <span id="page-info">Page 1</span>
+
+                <button id="next-btn" class="button button-secondary">
+                    Suivant →
+                </button>
+            </div>
+
+        </section>
+
+        <footer>
+            <span>101_J0Bscrapper</span>
+            <span>JOB INTELLIGENCE PLATFORM · 2026</span>
+        </footer>
+
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="./app.js"></script>
+
+</body>
+</html>
