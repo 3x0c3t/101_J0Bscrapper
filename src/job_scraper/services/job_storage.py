@@ -78,7 +78,22 @@ def save_jobs(jobs):
                     existing.location = to_text(job.location)
                     existing.description = to_text(job.description)
                     existing.source = to_text(job.source)
-                    existing.salary = to_text(job.salary)
+                    # Preserve existing salary data when collectors
+                    # do not provide new information.
+                    if to_text(job.salary):
+                        existing.salary = to_text(job.salary)
+
+                    if job.salary_min is not None:
+                        existing.salary_min = job.salary_min
+
+                    if job.salary_max is not None:
+                        existing.salary_max = job.salary_max
+
+                    if to_text(job.salary_currency):
+                        existing.salary_currency = to_text(job.salary_currency)
+
+                    if to_text(job.salary_period):
+                        existing.salary_period = to_text(job.salary_period)
                     existing.contract = to_text(job.contract)
                     existing.remote = to_text(job.remote)
                     existing.published_at = to_text(job.published_at)
@@ -99,6 +114,10 @@ def save_jobs(jobs):
                         url=url,
                         source=to_text(job.source),
                         salary=to_text(job.salary),
+                        salary_min=job.salary_min,
+                        salary_max=job.salary_max,
+                        salary_currency=to_text(job.salary_currency),
+                        salary_period=to_text(job.salary_period),
                         contract=to_text(job.contract),
                         remote=to_text(job.remote),
                         published_at=to_text(job.published_at),

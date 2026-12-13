@@ -6,6 +6,7 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     Integer,
+    Float,
     Index
 )
 
@@ -62,6 +63,18 @@ class JobRecord(Base):
         String(255)
     )
 
+    salary_min: Mapped[float | None] = mapped_column(Float)
+
+    salary_max: Mapped[float | None] = mapped_column(Float)
+
+    salary_currency: Mapped[str | None] = mapped_column(
+        String(10)
+    )
+
+    salary_period: Mapped[str | None] = mapped_column(
+        String(20)
+    )
+
     contract: Mapped[str | None] = mapped_column(
         String(255)
     )
@@ -103,4 +116,6 @@ class JobRecord(Base):
         Index("idx_jobs_company", "company"),
         Index("idx_jobs_active", "is_active"),
         Index("idx_jobs_published", "published_at"),
+        Index("idx_jobs_salary_min", "salary_min"),
+        Index("idx_jobs_salary_max", "salary_max"),
     )

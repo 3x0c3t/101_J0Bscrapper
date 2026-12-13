@@ -233,11 +233,11 @@ h1 {
 /* WELCOME */
 
 .welcome {
-    min-height: 190px;
+    min-height: 135px;
     background: linear-gradient(115deg, #152b3d, #132039 70%, #17333e);
     border: 1px solid #254052;
     border-radius: 15px;
-    padding: 30px 35px;
+    padding: 18px 30px;
     position: relative;
     overflow: hidden;
     display: flex;
@@ -246,9 +246,9 @@ h1 {
 }
 
 .welcome h2 {
-    font-size: 27px;
-    line-height: 1.3;
-    margin: 12px 0;
+    font-size: 24px;
+    line-height: 1.2;
+    margin: 7px 0;
 }
 
 .welcome h2 span {
@@ -257,7 +257,8 @@ h1 {
 
 .welcome p {
     color: #9aabc0;
-    font-size: 12px;
+    font-size: 11px;
+    margin: 5px 0 0;
 }
 
 .welcome-decoration {
@@ -273,8 +274,8 @@ h1 {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
     margin-bottom: 20px;
 }
 
@@ -282,7 +283,8 @@ h1 {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 20px;
+    padding: 14px 16px;
+    min-width: 0;
 }
 
 .stat-heading {
@@ -292,9 +294,9 @@ h1 {
 }
 
 .stat-value {
-    font-size: 30px;
+    font-size: 27px;
     font-weight: 750;
-    margin: 12px 0 5px;
+    margin: 7px 0 3px;
 }
 
 .stat-caption {
@@ -587,7 +589,7 @@ footer {
     }
 
     .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .search-panel {
@@ -629,11 +631,12 @@ footer {
     }
 
     .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 9px;
     }
 
     .stat-card {
-        padding: 14px;
+        padding: 12px;
     }
 
     .stat-value {

@@ -57,6 +57,26 @@ def collect():
         if not title or not url:
             continue
 
+        salary_min = item.get("salaryMin")
+        salary_max = item.get("salaryMax")
+        salary_currency = item.get("salaryCurrency")
+        salary_period = item.get("salaryPeriod")
+
+        salary = item.get("annualSalary")
+
+        if salary_min is not None or salary_max is not None:
+
+            minimum = salary_min if salary_min is not None else "?"
+            maximum = salary_max if salary_max is not None else "?"
+
+            salary = f"{minimum} - {maximum}"
+
+            if salary_currency:
+                salary += f" {salary_currency}"
+
+            if salary_period:
+                salary += f" / {salary_period}"
+
         jobs.append(
             Job(
                 title=title.strip(),
@@ -65,7 +85,13 @@ def collect():
                 description=item.get("jobDescription"),
                 url=url.strip(),
                 source="Jobicy",
-                salary=item.get("annualSalary"),
+
+                salary=salary,
+                salary_min=salary_min,
+                salary_max=salary_max,
+                salary_currency=salary_currency,
+                salary_period=salary_period,
+
                 contract=item.get("jobType"),
                 remote=item.get("jobGeo"),
                 published_at=item.get("pubDate")
