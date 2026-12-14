@@ -4,7 +4,7 @@ import threading
 from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, render_template, request
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, case
 
 from job_scraper.database.connection import SessionLocal
 from job_scraper.database.models import JobRecord
@@ -47,6 +47,10 @@ def serialize_job(job):
         "url": job.url,
         "source": job.source,
         "salary": job.salary,
+        "salary_min": job.salary_min,
+        "salary_max": job.salary_max,
+        "salary_currency": job.salary_currency,
+        "salary_period": job.salary_period,
         "contract": job.contract,
         "remote": job.remote,
         "published_at": job.published_at,
@@ -138,6 +142,22 @@ def list_jobs():
         location = request.args.get("location", "").strip()
         remote = request.args.get("remote", "").strip()
 
+        salary_min = request.args.get("salary_min", type=float)
+        salary_max = request.args.get("salary_max", type=float)
+        salary_currency = request.args.get("salary_currency", "").strip().upper()
+        salary_period = request.args.get("salary_period", "").strip().lower()
+        salary_sort = request.args.get("salary_sort", "").strip()
+
+        salary_floor = func.coalesce(
+            JobRecord.salary_min,
+            JobRecord.salary_max
+        )
+
+        salary_ceiling = func.coalesce(
+            JobRecord.salary_max,
+            JobRecord.salary_min
+        )
+
         if search:
             pattern = f"%{search}%"
 
@@ -173,6 +193,45 @@ def list_jobs():
                 )
             )
 
+        # Filtres salariaux
+        if salary_min is not None:
+            query = query.where(
+                salary_ceiling >= salary_min
+            )
+
+        if salary_max is not None:
+            query = query.where(
+                salary_floor <= salary_max
+            )
+
+        if salary_currency:
+            query = query.where(
+                JobRecord.salary_currency == salary_currency
+            )
+
+        if salary_period:
+            query = query.where(
+                JobRecord.salary_period.ilike(salary_period)
+            )
+
+        # Tri salarial : les annonces sans salaire restent à la fin.
+        if salary_sort in ("asc", "desc"):
+            salary_value = func.coalesce(
+                JobRecord.salary_min,
+                JobRecord.salary_max
+            )
+
+            null_order = case(
+                (salary_value.is_(None), 1),
+                else_=0
+            )
+
+            query = query.order_by(
+                null_order.asc(),
+                salary_value.asc() if salary_sort == "asc"
+                else salary_value.desc()
+            )
+
         total = session.scalar(
             select(func.count()).select_from(
                 query.subquery()
@@ -189,10 +248,13 @@ def list_jobs():
             0
         )
 
-        jobs = session.scalars(
-            query.order_by(
+        if not salary_sort in ("asc", "desc"):
+            query = query.order_by(
                 JobRecord.first_seen_at.desc()
-            ).limit(limit).offset(offset)
+            )
+
+        jobs = session.scalars(
+            query.limit(limit).offset(offset)
         ).all()
 
         return jsonify({

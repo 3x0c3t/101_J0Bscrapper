@@ -9,6 +9,10 @@ from job_scraper.database.models import JobRecord
 
 from job_scraper.services.url_normalization import normalize_url
 from job_scraper.services.deduplication import remove_duplicates
+from job_scraper.services.salary_parser import (
+    parse_salary,
+    normalize_salary_period,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -65,6 +69,31 @@ def save_jobs(jobs):
                 if not url:
                     continue
 
+                salary_raw = to_text(job.salary)
+                parsed_salary = parse_salary(salary_raw)
+
+                salary_min = (
+                    job.salary_min
+                    if job.salary_min is not None
+                    else parsed_salary["salary_min"]
+                )
+
+                salary_max = (
+                    job.salary_max
+                    if job.salary_max is not None
+                    else parsed_salary["salary_max"]
+                )
+
+                salary_currency = (
+                    to_text(job.salary_currency)
+                    or parsed_salary["salary_currency"]
+                )
+
+                salary_period = (
+                    normalize_salary_period(job.salary_period)
+                    or parsed_salary["salary_period"]
+                )
+
                 existing = session.scalar(
                     select(JobRecord).where(
                         JobRecord.url == url
@@ -80,20 +109,20 @@ def save_jobs(jobs):
                     existing.source = to_text(job.source)
                     # Preserve existing salary data when collectors
                     # do not provide new information.
-                    if to_text(job.salary):
-                        existing.salary = to_text(job.salary)
+                    if salary_raw:
+                        existing.salary = salary_raw
 
-                    if job.salary_min is not None:
-                        existing.salary_min = job.salary_min
+                    if salary_min is not None:
+                        existing.salary_min = salary_min
 
-                    if job.salary_max is not None:
-                        existing.salary_max = job.salary_max
+                    if salary_max is not None:
+                        existing.salary_max = salary_max
 
-                    if to_text(job.salary_currency):
-                        existing.salary_currency = to_text(job.salary_currency)
+                    if salary_currency:
+                        existing.salary_currency = salary_currency
 
-                    if to_text(job.salary_period):
-                        existing.salary_period = to_text(job.salary_period)
+                    if salary_period:
+                        existing.salary_period = salary_period
                     existing.contract = to_text(job.contract)
                     existing.remote = to_text(job.remote)
                     existing.published_at = to_text(job.published_at)
@@ -113,11 +142,11 @@ def save_jobs(jobs):
                         description=to_text(job.description),
                         url=url,
                         source=to_text(job.source),
-                        salary=to_text(job.salary),
-                        salary_min=job.salary_min,
-                        salary_max=job.salary_max,
-                        salary_currency=to_text(job.salary_currency),
-                        salary_period=to_text(job.salary_period),
+                        salary=salary_raw,
+                        salary_min=salary_min,
+                        salary_max=salary_max,
+                        salary_currency=salary_currency,
+                        salary_period=salary_period,
                         contract=to_text(job.contract),
                         remote=to_text(job.remote),
                         published_at=to_text(job.published_at),
